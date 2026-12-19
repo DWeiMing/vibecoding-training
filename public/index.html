@@ -153,11 +153,12 @@
       .map-block-alt { fill: #e4e9dc; stroke: #d9ddd2; stroke-width: 1; }
       .map-label { fill: #7d8981; font-size: 10px; font-weight: 600; letter-spacing: .06em; }
       .map-road-label { fill: #aa8f6c; font-size: 8px; font-weight: 650; letter-spacing: .04em; }
-      .marker-shadow { fill: #244e3b; opacity: .14; }
-      .marker-pin { fill: var(--green); stroke: white; stroke-width: 3; }
-      .marker-core { fill: white; }
-      .marker-label-bg { fill: white; stroke: #e5e9e3; stroke-width: 1; }
-      .marker-label { fill: #27352e; font-size: 10px; font-weight: 700; }
+      .town-zone { fill-opacity: .5; stroke: white; stroke-width: 3; }
+      .health-marker.is-selected .town-zone { stroke: var(--green); stroke-width: 5; }
+      .health-marker circle { stroke: white; stroke-width: 3; }
+      .health-marker.is-selected circle { stroke: var(--green); stroke-width: 5; }
+      .health-marker-value { fill: white; font-size: 9px; font-weight: 750; text-anchor: middle; }
+      .health-marker-label { fill: #27352e; font-size: 8px; font-weight: 700; text-anchor: middle; }
       .map-chip {
         position: absolute;
         top: 15px;
@@ -234,13 +235,40 @@
       .town-info { min-width: 0; flex: 1; }
       .town-info strong { display: block; font-size: 11px; font-weight: 650; }
       .town-info small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+      .town-info .town-metric { color: var(--green); font-size: 10px; font-weight: 650; }
       .town-arrow { color: #a4ada5; font-size: 16px; }
       .empty-state { padding: 16px 8px; color: var(--muted); font-size: 11px; text-align: center; }
       .details-panel { flex: 1; }
+      .data-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+      .filter-field { display: grid; gap: 5px; color: var(--muted); font-size: 10px; }
+      .filter-field select {
+        width: 100%;
+        min-width: 0;
+        height: 36px;
+        padding: 0 8px;
+        border: 1px solid #e5e9e3;
+        border-radius: 8px;
+        color: var(--ink);
+        background: #fcfdfb;
+        font: inherit;
+      }
+      .data-import { display: grid; gap: 8px; margin-top: 13px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: #fcfdfb; }
+      .data-import label { font-size: 10px; font-weight: 700; }
+      .data-import input { width: 100%; min-width: 0; font-size: 10px; }
+      .data-import button { justify-self: start; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--green); background: white; font-size: 10px; cursor: pointer; }
+      .data-status { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
+      .data-status[data-error="true"] { color: #a33b2c; }
+      .csv-format { color: var(--muted); font-size: 9px; }
+      .csv-format summary { cursor: pointer; }
+      .csv-format code { display: block; overflow-wrap: anywhere; margin-top: 6px; color: var(--ink); }
       .detail-location { display: flex; align-items: center; gap: 10px; margin: 16px 0; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
       .detail-icon { display: grid; width: 37px; height: 37px; flex: 0 0 auto; place-items: center; border-radius: 11px; color: var(--green); background: var(--green-soft); }
       .detail-location strong { display: block; font-size: 12px; }
       .detail-location small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+      .metric-summary { display: grid; gap: 4px; margin: 0 0 16px; padding: 12px; border-radius: 10px; background: #f3f7f2; }
+      .metric-summary span { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .06em; }
+      .metric-summary strong { color: var(--green); font-size: 22px; letter-spacing: -.5px; }
+      .metric-summary small { color: var(--muted); font-size: 10px; }
       .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 9px; }
       .detail-item span { display: block; color: var(--muted); font-size: 9px; }
       .detail-item strong { display: block; margin-top: 5px; font-size: 11px; font-weight: 650; }
@@ -249,6 +277,7 @@
       .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
       .legend-line { width: 14px; height: 3px; border-radius: 3px; background: #e8c99e; }
       .legend-park { width: 9px; height: 9px; border-radius: 2px; background: #dce9d7; }
+      .legend-scale { width: 62px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #dcebdc, #e78956); }
       .notice { margin-top: 13px; color: #98a09a; font-size: 9px; line-height: 1.5; }
 
       @media (max-width: 850px) {
@@ -384,13 +413,26 @@
                 <text class="map-label" x="74" y="402">GREEN SPACE</text>
                 <text class="map-road-label" x="284" y="421" transform="rotate(10 284 421)">JALAN TUN ABANG HAJI OPENG</text>
                 <text class="map-road-label" x="471" y="241" transform="rotate(-29 471 241)">JALAN PADUNGAN</text>
-                <g id="map-marker" transform="translate(384 316)">
-                  <ellipse class="marker-shadow" cx="0" cy="9" rx="17" ry="6"/>
-                  <path class="marker-pin" d="M0-29c-10 0-18 8-18 18 0 13 18 31 18 31S18 2 18-11C18-21 10-29 0-29Z"/>
-                  <circle class="marker-core" cy="-11" r="5"/>
-                  <g transform="translate(24 -23)">
-                    <rect class="marker-label-bg" width="119" height="27" rx="8"/>
-                    <text class="marker-label" x="10" y="17" id="marker-label">Kuching City Centre</text>
+                <g id="health-markers" aria-hidden="true">
+                  <g class="health-marker is-selected" id="health-marker-centre" data-place="centre" transform="translate(384 316)">
+                    <path class="town-zone" d="m-72-48 70-8 41 34-6 47-39 28-54-9-30-39Z"/>
+                    <circle r="16" fill="#789c79"/><text class="health-marker-value" y="3">—</text><text class="health-marker-label" y="29">City Centre</text>
+                  </g>
+                  <g class="health-marker" id="health-marker-petrajaya" data-place="petrajaya" transform="translate(444 228)">
+                    <path class="town-zone" d="m-42-48 67-8 39 34-8 48-49 27-48-25-20-39Z"/>
+                    <circle r="16" fill="#789c79"/><text class="health-marker-value" y="3">—</text><text class="health-marker-label" y="29">Petra Jaya</text>
+                  </g>
+                  <g class="health-marker" id="health-marker-batukawa" data-place="batukawa" transform="translate(223 333)">
+                    <path class="town-zone" d="m-76-39 61-16 51 24 11 47-42 38-58-9-36-41Z"/>
+                    <circle r="16" fill="#789c79"/><text class="health-marker-value" y="3">—</text><text class="health-marker-label" y="29">Batu Kawa</text>
+                  </g>
+                  <g class="health-marker" id="health-marker-padawan" data-place="padawan" transform="translate(317 398)">
+                    <path class="town-zone" d="m-41-25 54-14 48 30-7 47-41 29-48-20-19-40Z"/>
+                    <circle r="16" fill="#789c79"/><text class="health-marker-value" y="3">—</text><text class="health-marker-label" y="29">Padawan</text>
+                  </g>
+                  <g class="health-marker" id="health-marker-samarahan" data-place="samarahan" transform="translate(586 356)">
+                    <path class="town-zone" d="m-42-39 59-15 47 28 13 44-31 38-54-3-39-36Z"/>
+                    <circle r="16" fill="#789c79"/><text class="health-marker-value" y="3">—</text><text class="health-marker-label" y="29">Samarahan</text>
                   </g>
                 </g>
               </svg>
@@ -403,9 +445,9 @@
             <div class="map-footer">
               <span>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5 9 4l6 2.5L20 4v13.5L15 20l-6-2.5L4 20V6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.5"/></svg>
-                Illustrative map preview
+                Synthetic town zones · not real boundaries
               </span>
-              <span>Map data · Wireframe concept</span>
+              <span>Zone color reflects filtered average</span>
             </div>
           </article>
 
@@ -419,26 +461,45 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                 <input id="town-search" type="search" placeholder="Search towns and areas..." aria-label="Search towns and areas">
               </label>
+              <div class="data-controls" aria-label="Health data filters">
+                <label class="filter-field" for="age-filter">Age group
+                  <select id="age-filter"></select>
+                </label>
+                <label class="filter-field" for="gender-filter">Gender
+                  <select id="gender-filter"></select>
+                </label>
+              </div>
+              <div class="data-import">
+                <label for="data-file">Import aggregated health data (CSV)</label>
+                <input id="data-file" type="file" accept=".csv,text/csv">
+                <button id="sample-button" type="button">Restore sample data</button>
+                <p class="data-status" id="data-status" role="status">Synthetic demo data only. Import a CSV to view your own aggregated data; files stay in this browser.</p>
+                <details class="csv-format">
+                  <summary>Required CSV columns</summary>
+                  <code>town,age_group,gender,average_systolic_bp_mmhg</code>
+                  <span>One aggregate row per town, age group, and gender. Town must match a listed place. Do not include personal or patient-level data.</span>
+                </details>
+              </div>
               <div class="town-list" id="town-list" aria-label="Select a town">
                 <button class="town-button" type="button" data-place="centre" aria-pressed="true">
                   <span class="town-symbol" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-6h6v6M9 10h.01M15 10h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                  <span class="town-info"><strong>Kuching City Centre</strong><small>Downtown · Kuching</small></span><span class="town-arrow" aria-hidden="true">›</span>
+                  <span class="town-info"><strong>Kuching City Centre</strong><small>Downtown · Kuching</small><small class="town-metric" id="town-metric-centre"></small></span><span class="town-arrow" aria-hidden="true">›</span>
                 </button>
                 <button class="town-button" type="button" data-place="petrajaya" aria-pressed="false">
                   <span class="town-symbol" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-6h6v6M9 10h.01M15 10h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                  <span class="town-info"><strong>Petra Jaya</strong><small>North Kuching · Kuching</small></span><span class="town-arrow" aria-hidden="true">›</span>
+                  <span class="town-info"><strong>Petra Jaya</strong><small>North Kuching · Kuching</small><small class="town-metric" id="town-metric-petrajaya"></small></span><span class="town-arrow" aria-hidden="true">›</span>
                 </button>
                 <button class="town-button" type="button" data-place="batukawa" aria-pressed="false">
                   <span class="town-symbol" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-6h6v6M9 10h.01M15 10h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                  <span class="town-info"><strong>Batu Kawa</strong><small>West Kuching · Kuching</small></span><span class="town-arrow" aria-hidden="true">›</span>
+                  <span class="town-info"><strong>Batu Kawa</strong><small>West Kuching · Kuching</small><small class="town-metric" id="town-metric-batukawa"></small></span><span class="town-arrow" aria-hidden="true">›</span>
                 </button>
                 <button class="town-button" type="button" data-place="padawan" aria-pressed="false">
                   <span class="town-symbol" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-6h6v6M9 10h.01M15 10h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                  <span class="town-info"><strong>Padawan</strong><small>South Kuching · Kuching</small></span><span class="town-arrow" aria-hidden="true">›</span>
+                  <span class="town-info"><strong>Padawan</strong><small>South Kuching · Kuching</small><small class="town-metric" id="town-metric-padawan"></small></span><span class="town-arrow" aria-hidden="true">›</span>
                 </button>
                 <button class="town-button" type="button" data-place="samarahan" aria-pressed="false">
                   <span class="town-symbol" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-6h6v6M9 10h.01M15 10h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                  <span class="town-info"><strong>Kota Samarahan</strong><small>Neighbouring town · Samarahan</small></span><span class="town-arrow" aria-hidden="true">›</span>
+                  <span class="town-info"><strong>Kota Samarahan</strong><small>Neighbouring town · Samarahan</small><small class="town-metric" id="town-metric-samarahan"></small></span><span class="town-arrow" aria-hidden="true">›</span>
                 </button>
               </div>
               <div class="empty-state" id="empty-state" hidden>No places match your search.</div>
@@ -452,6 +513,11 @@
                 </div>
                 <div><strong id="detail-name">Kuching City Centre</strong><small id="detail-region">Kuching Division</small></div>
               </div>
+              <div class="metric-summary" aria-live="polite">
+                <span>AVERAGE SYSTOLIC BLOOD PRESSURE</span>
+                <strong id="metric-value">—</strong>
+                <small id="metric-cohort"></small>
+              </div>
               <div class="detail-grid">
                 <div class="detail-item"><span>AREA TYPE</span><strong id="detail-type">City centre</strong></div>
                 <div class="detail-item"><span>REGION</span><strong id="detail-district">Kuching</strong></div>
@@ -459,11 +525,11 @@
                 <div class="detail-item"><span>STATUS</span><strong>Preview available</strong></div>
               </div>
               <div class="legend" aria-label="Map legend">
-                <span class="legend-item"><i class="legend-dot"></i>Selected place</span>
+                <span class="legend-item"><i class="legend-scale"></i>Lower to higher average</span>
                 <span class="legend-item"><i class="legend-line"></i>Main road</span>
                 <span class="legend-item"><i class="legend-park"></i>Green space</span>
               </div>
-              <p class="notice">Map artwork is a visual wireframe concept, not a navigational or geographically accurate map.</p>
+              <p class="notice">All sample health values and town locations are synthetic. Map is a schematic preview, not real boundaries or medical guidance.</p>
             </section>
           </aside>
         </section>
@@ -472,19 +538,179 @@
 
     <script>
       const places = {
-        centre: { name: "Kuching City Centre", subtitle: "Sarawak · Malaysia", type: "City centre", district: "Kuching", region: "Kuching Division", chip: "KUCHING DIVISION", marker: "translate(384 316)" },
-        petrajaya: { name: "Petra Jaya", subtitle: "North Kuching · Sarawak", type: "Suburb", district: "Kuching", region: "Kuching Division", chip: "NORTH KUCHING", marker: "translate(444 228)" },
-        batukawa: { name: "Batu Kawa", subtitle: "West Kuching · Sarawak", type: "Township", district: "Kuching", region: "Kuching Division", chip: "WEST KUCHING", marker: "translate(223 333)" },
-        padawan: { name: "Padawan", subtitle: "South Kuching · Sarawak", type: "District", district: "Kuching", region: "Kuching Division", chip: "SOUTH KUCHING", marker: "translate(317 398)" },
-        samarahan: { name: "Kota Samarahan", subtitle: "Samarahan · Sarawak", type: "Town", district: "Samarahan", region: "Samarahan Division", chip: "SAMARAHAN DIVISION", marker: "translate(586 356)" }
+        centre: { name: "Kuching City Centre", subtitle: "Sarawak · Malaysia", type: "City centre", district: "Kuching", region: "Kuching Division", chip: "KUCHING DIVISION" },
+        petrajaya: { name: "Petra Jaya", subtitle: "North Kuching · Sarawak", type: "Suburb", district: "Kuching", region: "Kuching Division", chip: "NORTH KUCHING" },
+        batukawa: { name: "Batu Kawa", subtitle: "West Kuching · Sarawak", type: "Township", district: "Kuching", region: "Kuching Division", chip: "WEST KUCHING" },
+        padawan: { name: "Padawan", subtitle: "South Kuching · Sarawak", type: "District", district: "Kuching", region: "Kuching Division", chip: "SOUTH KUCHING" },
+        samarahan: { name: "Kota Samarahan", subtitle: "Samarahan · Sarawak", type: "Town", district: "Samarahan", region: "Samarahan Division", chip: "SAMARAHAN DIVISION" }
       };
 
+      const ageGroups = ["18-29", "30-44", "45-59", "60+"];
+      const genders = ["Female", "Male", "Other"];
+      const sampleBases = { centre: 118, petrajaya: 121, batukawa: 124, padawan: 122, samarahan: 126 };
+      const sampleData = Object.entries(places).flatMap(([placeKey]) =>
+        ageGroups.flatMap((ageGroup, ageIndex) =>
+          genders.map((gender, genderIndex) => ({
+            placeKey,
+            ageGroup,
+            gender,
+            value: sampleBases[placeKey] + [-9, -4, 6, 16][ageIndex] + [-2, 2, 0][genderIndex]
+          }))
+        )
+      );
+      const requiredHeaders = ["town", "age_group", "gender", "average_systolic_bp_mmhg"];
       const townButtons = [...document.querySelectorAll(".town-button")];
-      const mapMarker = document.getElementById("map-marker");
+      const ageFilter = document.getElementById("age-filter");
+      const genderFilter = document.getElementById("gender-filter");
       const mapStage = document.getElementById("map-stage");
       const mapArt = document.querySelector(".map-art");
+      let healthData = sampleData;
       let selectedPlace = "centre";
       let zoom = 1;
+
+      function setDataStatus(message, isError = false) {
+        const status = document.getElementById("data-status");
+        status.textContent = message;
+        status.dataset.error = String(isError);
+      }
+
+      function parseCsvRecords(text) {
+        const records = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let index = 0; index < text.length; index += 1) {
+          const character = text[index];
+          if (inQuotes) {
+            if (character === '"' && text[index + 1] === '"') {
+              field += '"';
+              index += 1;
+            } else if (character === '"') {
+              inQuotes = false;
+            } else {
+              field += character;
+            }
+          } else if (character === '"' && field.length === 0) {
+            inQuotes = true;
+          } else if (character === ",") {
+            row.push(field);
+            field = "";
+          } else if (character === "\n" || character === "\r") {
+            row.push(field);
+            if (row.some((cell) => cell.trim() !== "")) records.push(row);
+            row = [];
+            field = "";
+            if (character === "\r" && text[index + 1] === "\n") index += 1;
+          } else {
+            field += character;
+          }
+        }
+
+        if (inQuotes) throw new Error("CSV contains an unclosed quoted field.");
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          if (row.some((cell) => cell.trim() !== "")) records.push(row);
+        }
+        return records;
+      }
+
+      function normalizePlaceName(value) {
+        return value.trim().toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+      }
+
+      function parseHealthCsv(text) {
+        const records = parseCsvRecords(text);
+        if (records.length < 2) throw new Error("CSV needs a header and at least one data row.");
+        const headers = records[0].map((header) =>
+          header.replace(/^\uFEFF/, "").trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")
+        );
+        if (headers.length !== requiredHeaders.length || requiredHeaders.some((header) => !headers.includes(header))) {
+          throw new Error(`CSV must contain exactly these columns: ${requiredHeaders.join(", ")}.`);
+        }
+        const column = Object.fromEntries(requiredHeaders.map((header) => [header, headers.indexOf(header)]));
+        const seen = new Set();
+        const rows = records.slice(1).map((cells, rowIndex) => {
+          if (cells.length !== headers.length) throw new Error(`CSV row ${rowIndex + 2} has the wrong number of columns.`);
+          const placeKey = Object.keys(places).find((key) =>
+            normalizePlaceName(places[key].name) === normalizePlaceName(cells[column.town])
+          );
+          if (!placeKey) throw new Error(`CSV row ${rowIndex + 2} has an unknown town: ${cells[column.town]}.`);
+          const ageGroup = cells[column.age_group].trim();
+          const gender = cells[column.gender].trim();
+          const value = Number(cells[column.average_systolic_bp_mmhg]);
+          if (!ageGroup || !gender || !Number.isFinite(value) || value <= 0) {
+            throw new Error(`CSV row ${rowIndex + 2} must have an age group, gender, and positive numeric average.`);
+          }
+          const key = `${placeKey}|${ageGroup.toLocaleLowerCase()}|${gender.toLocaleLowerCase()}`;
+          if (seen.has(key)) throw new Error(`CSV row ${rowIndex + 2} duplicates a town, age group, and gender.`);
+          seen.add(key);
+          return { placeKey, ageGroup, gender, value };
+        });
+        return rows;
+      }
+
+      function populateFilter(select, values) {
+        const previousValue = select.value;
+        select.replaceChildren(...values.map((value) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value;
+          return option;
+        }));
+        select.value = values.includes(previousValue) ? previousValue : values[0];
+      }
+
+      function refreshFilters() {
+        populateFilter(ageFilter, [...new Set(healthData.map((row) => row.ageGroup))]);
+        populateFilter(genderFilter, [...new Set(healthData.map((row) => row.gender))]);
+      }
+
+      function colorForValue(value, minimum, maximum) {
+        const colors = ["#739a78", "#a9b980", "#d3bd72", "#e7a061", "#df7953"];
+        const ratio = maximum === minimum ? 0.5 : (value - minimum) / (maximum - minimum);
+        return colors[Math.round(ratio * (colors.length - 1))];
+      }
+
+      function updateHealthView() {
+        const matchingRows = healthData.filter((row) =>
+          row.ageGroup === ageFilter.value && row.gender === genderFilter.value
+        );
+        const values = matchingRows.map((row) => row.value);
+        const minimum = Math.min(...values);
+        const maximum = Math.max(...values);
+        const ageGroup = ageFilter.value;
+        const gender = genderFilter.value;
+
+        Object.keys(places).forEach((placeKey) => {
+          const row = matchingRows.find((candidate) => candidate.placeKey === placeKey);
+          const marker = document.getElementById(`health-marker-${placeKey}`);
+          const markerZone = marker.querySelector(".town-zone");
+          const markerCircle = marker.querySelector("circle");
+          const markerValue = marker.querySelector(".health-marker-value");
+          const metricLabel = document.getElementById(`town-metric-${placeKey}`);
+          if (row) {
+            const color = colorForValue(row.value, minimum, maximum);
+            markerZone.setAttribute("fill", color);
+            markerCircle.setAttribute("fill", color);
+            markerValue.textContent = row.value.toFixed(0);
+            marker.setAttribute("aria-label", `${places[placeKey].name}: ${row.value.toFixed(1)} mmHg`);
+            metricLabel.textContent = `Avg ${row.value.toFixed(1)} mmHg`;
+          } else {
+            markerZone.setAttribute("fill", "#dce2dc");
+            markerCircle.setAttribute("fill", "#aeb7af");
+            markerValue.textContent = "—";
+            marker.setAttribute("aria-label", `${places[placeKey].name}: no data`);
+            metricLabel.textContent = "No data";
+          }
+        });
+
+        const selectedRow = matchingRows.find((row) => row.placeKey === selectedPlace);
+        document.getElementById("metric-value").textContent = selectedRow
+          ? `${selectedRow.value.toFixed(1)} mmHg`
+          : "No data";
+        document.getElementById("metric-cohort").textContent = `${ageGroup} years · ${gender}`;
+      }
 
       function selectPlace(key) {
         const place = places[key];
@@ -493,16 +719,18 @@
         townButtons.forEach((button) => {
           button.setAttribute("aria-pressed", String(button.dataset.place === key));
         });
+        document.querySelectorAll(".health-marker").forEach((marker) => {
+          marker.classList.toggle("is-selected", marker.dataset.place === key);
+        });
         document.getElementById("map-title").textContent = place.name;
         document.getElementById("map-subtitle").textContent = place.subtitle;
-        document.getElementById("marker-label").textContent = place.name;
         document.getElementById("map-chip-text").textContent = place.chip;
         document.getElementById("detail-name").textContent = place.name;
         document.getElementById("detail-region").textContent = place.region;
         document.getElementById("detail-type").textContent = place.type;
         document.getElementById("detail-district").textContent = place.district;
-        mapMarker.setAttribute("transform", place.marker);
-        mapStage.setAttribute("aria-label", `Illustrative street map of ${place.name}`);
+        mapStage.setAttribute("aria-label", `Schematic mock town zones showing average systolic blood pressure for ${ageFilter.value} year old ${gender} residents. Selected town: ${place.name}.`);
+        updateHealthView();
       }
 
       townButtons.forEach((button) => {
@@ -513,12 +741,40 @@
         const query = event.target.value.trim().toLocaleLowerCase();
         let visibleCount = 0;
         townButtons.forEach((button) => {
-          const matches = button.textContent.toLocaleLowerCase().includes(query);
+          const searchText = [...button.querySelectorAll(".town-info strong, .town-info small:not(.town-metric)")]
+            .map((element) => element.textContent)
+            .join(" ");
+          const matches = searchText.toLocaleLowerCase().includes(query);
           button.hidden = !matches;
           if (matches) visibleCount += 1;
         });
         document.getElementById("empty-state").hidden = visibleCount > 0;
         document.getElementById("place-count").textContent = `${String(visibleCount).padStart(2, "0")} places`;
+      });
+
+      ageFilter.addEventListener("change", updateHealthView);
+      genderFilter.addEventListener("change", updateHealthView);
+      document.getElementById("data-file").addEventListener("change", async (event) => {
+        const file = event.currentTarget.files[0];
+        if (!file) return;
+        try {
+          const importedRows = parseHealthCsv(await file.text());
+          healthData = importedRows;
+          refreshFilters();
+          updateHealthView();
+          setDataStatus(`Loaded ${importedRows.length} aggregated rows from ${file.name}. Data was processed locally in this browser.`);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Could not read this CSV file.";
+          setDataStatus(`${message} Existing data is unchanged.`, true);
+        }
+      });
+
+      document.getElementById("sample-button").addEventListener("click", () => {
+        healthData = sampleData;
+        refreshFilters();
+        updateHealthView();
+        setDataStatus("Synthetic demo data restored. These values are illustrative only, not real health data.");
+        document.getElementById("data-file").value = "";
       });
 
       document.getElementById("locate-button").addEventListener("click", () => {
@@ -546,6 +802,8 @@
 
       document.getElementById("zoom-in").addEventListener("click", () => setZoom(zoom + 0.1));
       document.getElementById("zoom-out").addEventListener("click", () => setZoom(zoom - 0.1));
+      refreshFilters();
+      selectPlace(selectedPlace);
     </script>
   </body>
 </html>
